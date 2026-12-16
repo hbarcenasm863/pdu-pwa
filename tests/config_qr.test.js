@@ -22,3 +22,13 @@ test('QR: rechaza codificaciones rotas y URLs demasiado largas', () => {
   assert.equal(Q.leerDeHash('#cfg=%E0%A4%A'), null);
   assert.equal(Q.leerDeHash('#cfg=' + encodeURIComponent('https://a.com/' + 'x'.repeat(600))), null);
 });
+
+test('QR de la app: lee el enlace pdu://configurar?cfg=', () => {
+  const enlace = 'pdu://configurar?cfg=' + encodeURIComponent(URL_ESCRITOR);
+  assert.equal(Q.leerDeEnlace(enlace), URL_ESCRITOR);
+});
+
+test('QR de la app: rechaza enlaces sin configuración o con URL no https', () => {
+  assert.equal(Q.leerDeEnlace('pdu://configurar?otra=1'), null);
+  assert.equal(Q.leerDeEnlace('pdu://configurar?cfg=' + encodeURIComponent('http://x.com/exec')), null);
+});

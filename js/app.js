@@ -217,18 +217,25 @@
   $('asisPeriodo').addEventListener('change', () => { recAsis.periodo = $('asisPeriodo').value; pintarAsistencia(); });
   $('asisFecha').addEventListener('change', pintarAsistencia);
 
-  // Enlace del QR del escritorio: #cfg=<URL del escritor>. Se confirma y se borra del enlace.
-  (function configurarDesdeQr() {
-    const url = PDU_CONFIG_QR.leerDeHash(location.hash);
+  // Enlace del QR del escritorio: #cfg=<URL> en el navegador, o pdu://configurar?cfg=<URL> en la app Android.
+  function aplicarConfigQr(enlace) {
+    const url = PDU_CONFIG_QR.leerDeEnlace(enlace);
     if (!url) return;
-    history.replaceState(null, '', location.pathname + location.search);
     if (!window.confirm('¿Guardar esta URL del escritor en este celular?\n\n' + url)) return;
     const c = cfg();
     c.gasUrl = url;
     guardarCfg(c);
     aviso('URL guardada. Ahora escribe la clave y tu PIN en Ajustes.');
     document.querySelector('.tab[data-tab="ajustes"]').click();
-  })();
+  }
+  if (location.hash.startsWith('#cfg=')) {
+    const enlace = location.href;
+    history.replaceState(null, '', location.pathname + location.search);
+    aplicarConfigQr(enlace);
+  }
+  // En la app Android, el sistema entrega el enlace pdu:// a la app (plugin @capacitor/app).
+  const appPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (appPlugin) appPlugin.addListener('appUrlOpen', (ev) => aplicarConfigQr(ev.url));
 
   pintarNotas();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -1,0 +1,6 @@
+{
+  "appId": "org.pdu.captura",
+  "appName": "PDU Captura",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
