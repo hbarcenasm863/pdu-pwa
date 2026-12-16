@@ -1,0 +1,10 @@
+{
+  "name": "pdu-pwa",
+  "version": "1.0.0",
+  "private": false,
+  "description": "PWA de captura de notas y asistencia para el Planificador Docente Universal",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1a3d6b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<title>PDU · Captura de notas</title>
+</head>
+<body>
+<header class="top">
+  <strong>PDU · Captura</strong>
+  <span id="estado" class="estado"></span>
+</header>
+
+<nav class="tabs">
+  <button data-tab="notas" class="tab activa">Notas</button>
+  <button data-tab="asistencia" class="tab">Asistencia</button>
+  <button data-tab="ajustes" class="tab">Ajustes</button>
+</nav>
+
+<main>
+  <section id="tab-notas">
+    <div class="fila">
+      <label>Curso<select id="notasCurso"></select></label>
+      <label>Periodo<select id="notasPeriodo"></select></label>
+    </div>
+    <label class="ancho">Actividad<select id="notasActividad"></select></label>
+    <p class="ayuda">Escribe la nota (0 a la máxima), <strong>NP</strong> si no presentó, o deja vacío para borrar. Se guarda al salir del campo.</p>
+    <div id="notasLista"></div>
+  </section>
+
+  <section id="tab-asistencia" class="oculta">
+    <div class="fila">
+      <label>Curso<select id="asisCurso"></select></label>
+      <label>Periodo<select id="asisPeriodo"></select></label>
+    </div>
+    <label class="ancho">Fecha<input type="date" id="asisFecha"></label>
+    <p class="ayuda"><strong>P</strong> presente · <strong>A</strong> ausente · <strong>T</strong> tarde · <strong>J</strong> justificada · <strong>E</strong> excusa</p>
+    <div id="asisLista"></div>
+  </section>
+
+  <section id="tab-ajustes" class="oculta">
+    <label class="ancho">URL del Apps Script escritor<input id="cfgUrl" type="url" placeholder="https://script.google.com/…/exec"></label>
+    <label class="ancho">Clave de escritura<input id="cfgClave" type="password" autocomplete="off"></label>
+    <div class="fila">
+      <button id="cfgGuardar" class="btn">Guardar</button>
+      <button id="cfgSincronizar" class="btn secundario">Sincronizar ahora</button>
+    </div>
+    <p id="cfgInfo" class="ayuda"></p>
+    <p class="ayuda">Esta app solo captura notas y asistencia. Cursos, estudiantes, actividades y periodos se configuran en la app de escritorio.</p>
+  </section>
+</main>
+
+<div id="aviso" class="aviso oculta" role="status"></div>
+
+<script src="js/captura_core.js"></script>
+<script src="js/db.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
