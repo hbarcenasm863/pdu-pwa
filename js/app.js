@@ -217,6 +217,19 @@
   $('asisPeriodo').addEventListener('change', () => { recAsis.periodo = $('asisPeriodo').value; pintarAsistencia(); });
   $('asisFecha').addEventListener('change', pintarAsistencia);
 
+  // Enlace del QR del escritorio: #cfg=<URL del escritor>. Se confirma y se borra del enlace.
+  (function configurarDesdeQr() {
+    const url = PDU_CONFIG_QR.leerDeHash(location.hash);
+    if (!url) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    if (!window.confirm('¿Guardar esta URL del escritor en este celular?\n\n' + url)) return;
+    const c = cfg();
+    c.gasUrl = url;
+    guardarCfg(c);
+    aviso('URL guardada. Ahora escribe la clave y tu PIN en Ajustes.');
+    document.querySelector('.tab[data-tab="ajustes"]').click();
+  })();
+
   pintarNotas();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   window.addEventListener('online', () => { if (cfg().gasUrl && claveEnMemoria) sincronizar(); });

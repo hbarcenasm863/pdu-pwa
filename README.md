@@ -11,7 +11,7 @@ Es la versión para el celular de la app de escritorio: funciona sin conexión y
 ## Cómo se usa
 
 1. En la app de escritorio, configura la URL y la clave de escritura del Apps Script escritor, y pulsa **Sincronizar ahora**.
-2. En el celular abre esta página, ve a **Ajustes**, escribe la misma **URL del escritor** y la **clave de escritura**, y pulsa **Guardar**.
+2. En el escritorio pulsa **Mostrar QR para el celular** (requiere la dirección de esta PWA configurada). Escanea el QR con la cámara del celular y confirma la URL. Luego escribe la **clave de escritura** y tu **PIN** en **Ajustes** y pulsa **Guardar**.
 3. Pulsa **Sincronizar ahora**. Trae cursos, periodos, estudiantes y actividades.
 4. Captura en **Notas** o **Asistencia**. Cada cambio se guarda en el celular de inmediato.
 5. Sincroniza para enviarlo. Los cambios pendientes se envían también al volver la conexión.
