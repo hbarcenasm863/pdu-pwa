@@ -4,7 +4,18 @@
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const CLAVE_CFG = 'pdu_pwa_config';
 
-  const cfg = () => { try { return JSON.parse(localStorage.getItem(CLAVE_CFG) || '{}'); } catch (e) { return {}; } };
+  // La clave de escritura nunca se guarda en claro: solo cifrada (PIN) y en memoria mientras la app está abierta.
+  let claveEnMemoria = null;
+  const cfg = () => {
+    let c = {};
+    try { c = JSON.parse(localStorage.getItem(CLAVE_CFG) || '{}'); } catch (e) { c = {}; }
+    if (c.clave) { // migración: quita la clave en claro de versiones anteriores
+      claveEnMemoria = c.clave;
+      delete c.clave;
+      localStorage.setItem(CLAVE_CFG, JSON.stringify(c));
+    }
+    return c;
+  };
   const guardarCfg = (c) => localStorage.setItem(CLAVE_CFG, JSON.stringify(c));
   const aviso = (msg) => { const a = $('aviso'); a.textContent = msg; a.classList.remove('oculta'); clearTimeout(aviso._t); aviso._t = setTimeout(() => a.classList.add('oculta'), 2200); };
   const hoyIso = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
@@ -131,7 +142,8 @@
   async function pintarAjustes() {
     const c = cfg();
     $('cfgUrl').value = c.gasUrl || '';
-    $('cfgClave').value = c.clave || '';
+    $('cfgClave').value = '';
+    $('cfgInfo').dataset.bloqueada = (c.claveCifrada && !claveEnMemoria) ? '1' : '';
     const ultima = localStorage.getItem('pdu_pwa_ultima_sync');
     const pendientes = await contarPendientes();
     $('cfgInfo').textContent = (ultima ? 'Última sincronización: ' + new Date(ultima).toLocaleString('es-CO') : 'Aún no has sincronizado.') + ' · Cambios pendientes: ' + pendientes;
@@ -147,9 +159,35 @@
   }
   const PDU_PWA_SYNC_TABLAS = PDU_PWA_DB.TABLAS;
 
-  $('cfgGuardar').addEventListener('click', () => {
-    guardarCfg({ gasUrl: $('cfgUrl').value.trim(), clave: $('cfgClave').value });
-    aviso('Configuración guardada');
+  $('cfgGuardar').addEventListener('click', async () => {
+    const c = cfg();
+    const nueva = $('cfgClave').value;
+    const url = $('cfgUrl').value.trim();
+    try {
+      if (nueva) {
+        const pin = $('cfgPin').value;
+        c.claveCifrada = await PDU_CLAVE.cifrar(nueva, pin);
+        claveEnMemoria = nueva;
+        $('cfgPin').value = '';
+      }
+      c.gasUrl = url;
+      guardarCfg(c);
+      aviso('Configuración guardada');
+    } catch (err) {
+      aviso(err.message);
+    }
+  });
+
+  $('cfgDesbloquear').addEventListener('click', async () => {
+    const c = cfg();
+    try {
+      claveEnMemoria = await PDU_CLAVE.descifrar(c.claveCifrada, $('cfgDesbloqueoPin').value);
+      $('cfgDesbloqueoPin').value = '';
+      aviso('Clave desbloqueada');
+      pintarAjustes();
+    } catch (err) {
+      aviso(err.message);
+    }
   });
 
   $('cfgSincronizar').addEventListener('click', sincronizar);
@@ -157,10 +195,11 @@
   async function sincronizar() {
     const c = cfg();
     if (!c.gasUrl) return aviso('Escribe la URL del escritor en Ajustes');
+    if (c.claveCifrada && !claveEnMemoria) return aviso('Desbloquea la clave con tu PIN en Ajustes');
     if (!navigator.onLine) return aviso('Sin conexión: los cambios se quedan en el celular');
     $('estado').textContent = 'sincronizando…';
     try {
-      const r = await PDU_PWA_SYNC.sincronizar({ gasUrl: c.gasUrl, clave: c.clave });
+      const r = await PDU_PWA_SYNC.sincronizar({ gasUrl: c.gasUrl, clave: claveEnMemoria || '' });
       $('estado').textContent = `enviados ${r.enviados} · recibidos ${r.aplicados}`;
       aviso(r.aplicados ? `Sincronizado: ${r.aplicados} cambios del escritorio` : 'Sincronizado');
       pintarAjustes();
@@ -180,6 +219,6 @@
 
   pintarNotas();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  window.addEventListener('online', () => { if (cfg().gasUrl) sincronizar(); });
-  if (cfg().gasUrl && navigator.onLine) sincronizar();
+  window.addEventListener('online', () => { if (cfg().gasUrl && claveEnMemoria) sincronizar(); });
+  if (cfg().gasUrl && claveEnMemoria && navigator.onLine) sincronizar();
 })();

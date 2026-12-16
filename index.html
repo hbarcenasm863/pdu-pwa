@@ -45,7 +45,10 @@
 
   <section id="tab-ajustes" class="oculta">
     <label class="ancho">URL del Apps Script escritor<input id="cfgUrl" type="url" placeholder="https://script.google.com/…/exec"></label>
-    <label class="ancho">Clave de escritura<input id="cfgClave" type="password" autocomplete="off"></label>
+    <label class="ancho">Clave de escritura<input id="cfgClave" type="password" autocomplete="off" placeholder="Solo para guardarla de nuevo"></label>
+    <label class="ancho">PIN de este celular (mínimo 6)<input id="cfgPin" type="password" autocomplete="off"></label>
+    <p class="ayuda">La clave se guarda cifrada con tu PIN. Cada vez que abras la app, escribe el PIN y pulsa <strong>Desbloquear</strong>.</p>
+    <div class="fila"><input id="cfgDesbloqueoPin" type="password" autocomplete="off" placeholder="PIN"><button id="cfgDesbloquear" class="btn secundario">Desbloquear</button></div>
     <div class="fila">
       <button id="cfgGuardar" class="btn">Guardar</button>
       <button id="cfgSincronizar" class="btn secundario">Sincronizar ahora</button>
@@ -58,6 +61,7 @@
 <div id="aviso" class="aviso oculta" role="status"></div>
 
 <script src="js/captura_core.js"></script>
+<script src="js/clave.js"></script>
 <script src="js/db.js"></script>
 <script src="js/sync.js"></script>
 <script src="js/app.js"></script>
